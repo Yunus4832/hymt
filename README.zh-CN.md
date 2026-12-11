@@ -61,6 +61,9 @@ timeout_secs = 120
 
 环境变量覆盖：
 
+可在配置文件中设置 `system_prompt`，也可用 `HYMT_SYSTEM_PROMPT` 覆盖。
+留空时省略 system 消息，翻译方向和原文仍通过 user 消息传入。
+
 ```bash
 HYMT_BASE_URL=http://127.0.0.1:8000/v1
 HYMT_API_KEY=local-hymt2
@@ -78,8 +81,7 @@ HYMT_MAX_TOKENS=1024
 cargo install --path .
 ```
 
-当前零依赖版本支持 `http://` endpoint，适合本地 llama.cpp、vLLM、LocalAI、
-LM Studio 等不经 TLS 暴露在 localhost 上的 OpenAI-compatible 服务。
+使用前请配置 `base_url` 和 `model`。CLI 支持 HTTP 和 HTTPS 的 OpenAI 兼容服务，按服务要求填写 `api_key`。上文是本地部署示例。
 
 ## 本地模型
 

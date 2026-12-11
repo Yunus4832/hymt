@@ -59,6 +59,10 @@ timeout_secs = 120
 
 Environment overrides:
 
+Set `system_prompt` in the config or override it with `HYMT_SYSTEM_PROMPT`.
+An empty value omits the system message. The user message still includes the
+translation direction and source text.
+
 ```bash
 HYMT_BASE_URL=http://127.0.0.1:8000/v1
 HYMT_API_KEY=local-hymt2
@@ -76,9 +80,7 @@ From this project:
 cargo install --path .
 ```
 
-This zero-dependency build currently supports `http://` endpoints, which matches
-local llama.cpp, vLLM, LocalAI, LM Studio, and similar servers when exposed
-without TLS on localhost.
+Configure `base_url` and `model` before use. The CLI supports HTTP and HTTPS OpenAI-compatible services. Set `api_key` when the service requires it. The configuration above is a local deployment example.
 
 ## Local Model
 
