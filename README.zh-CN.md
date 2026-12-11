@@ -105,6 +105,18 @@ cargo install --path .
 
 使用前请配置 `base_url` 和 `model`。CLI 支持 HTTP 和 HTTPS 的 OpenAI 兼容服务，按服务要求填写 `api_key`。上文是本地部署示例。
 
+## 编辑器集成
+
+两种集成都调用 `hymt` CLI。请先安装 CLI、配置翻译后端，并确保编辑器能找到
+`hymt` 可执行文件。
+
+- [hymt.vim](https://github.com/Yunus4832/hymt.vim) 是独立的 Vim 插件，
+  支持预览、复制译文和原地替换。
+- Emacs 用户可以参考
+  [翻译模块](https://github.com/Yunus4832/.emacs.d/blob/main/lisp/hymt-translation.el)
+  和 [Evil 键位配置](https://github.com/Yunus4832/.emacs.d/blob/main/key-mapping.el)，
+  通过 `SPC h` 键位组使用气泡预览、复制译文和原地替换。
+
 ## 本地模型
 
 如果要用 llama.cpp 和 Podman Compose 在本地运行 Tencent Hy-MT2，请看：

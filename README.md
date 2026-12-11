@@ -105,6 +105,19 @@ cargo install --path .
 
 Configure `base_url` and `model` before use. The CLI supports HTTP and HTTPS OpenAI-compatible services. Set `api_key` when the service requires it. The configuration above is a local deployment example.
 
+## Editor Integrations
+
+Both integrations use the `hymt` CLI. Install it, configure a translation
+backend, and make sure the editor can find `hymt` on its executable path.
+
+- [hymt.vim](https://github.com/Yunus4832/hymt.vim) is a standalone Vim plugin
+  for previewing, copying, and replacing translations of editor text.
+- Emacs with Evil can use the
+  [translation module](https://github.com/Yunus4832/.emacs.d/blob/main/lisp/hymt-translation.el)
+  and [Evil keybindings](https://github.com/Yunus4832/.emacs.d/blob/main/key-mapping.el)
+  as configuration examples. They provide popup previews, copying, and
+  in-place replacement under the `SPC h` prefix.
+
 ## Local Model
 
 To run Tencent Hy-MT2 locally with llama.cpp and Podman Compose, see:
