@@ -53,6 +53,7 @@ struct Args {
     model: Option<String>,
     base_url: Option<String>,
     api_key: Option<String>,
+    system_prompt: Option<String>,
     max_tokens: Option<u32>,
     init: bool,
     help: bool,
@@ -69,6 +70,7 @@ impl Args {
             model: None,
             base_url: None,
             api_key: None,
+            system_prompt: None,
             max_tokens: None,
             init: false,
             help: false,
@@ -88,6 +90,7 @@ impl Args {
                 "-m" | "--model" => args.model = Some(next_string(&mut it, &arg)?),
                 "--base-url" => args.base_url = Some(next_string(&mut it, &arg)?),
                 "--api-key" => args.api_key = Some(next_string(&mut it, &arg)?),
+                "--system-prompt" => args.system_prompt = Some(next_string(&mut it, &arg)?),
                 "--max-tokens" => {
                     let value = next_string(&mut it, &arg)?;
                     args.max_tokens = Some(
@@ -185,6 +188,8 @@ Options:
   -m, --model MODEL      Override model
       --base-url URL     Override OpenAI-compatible base URL
       --api-key KEY      Override API key
+      --system-prompt TEXT
+                         Override the system prompt; pass an empty string to omit it
       --max-tokens N     Override max output tokens
   -c, --config PATH      Config file path
   -h, --help             Show help
@@ -401,6 +406,9 @@ fn apply_args(config: &mut Config, args: &Args) {
     }
     if let Some(value) = &args.api_key {
         config.api_key = value.clone();
+    }
+    if let Some(value) = &args.system_prompt {
+        config.system_prompt = value.clone();
     }
     if let Some(value) = &args.model {
         config.model = value.clone();

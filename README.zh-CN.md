@@ -47,6 +47,7 @@ hymt init
 base_url = "http://127.0.0.1:8000/v1"
 api_key = "local-hymt2"
 model = "tencent/Hy-MT2-1.8B-GGUF"
+system_prompt = "保留 Markdown 格式和代码标识符。只输出译文。"
 
 from = "English"
 to = "中文"
@@ -59,10 +60,30 @@ max_tokens = 1024
 timeout_secs = 120
 ```
 
-环境变量覆盖：
+### 系统提示词
 
-可在配置文件中设置 `system_prompt`，也可用 `HYMT_SYSTEM_PROMPT` 覆盖。
-留空时省略 system 消息，翻译方向和原文仍通过 user 消息传入。
+使用 `--system-prompt` 为单次命令指定系统提示词：
+
+```bash
+hymt --system-prompt '保留 XML 标签。只输出译文。' "Hello world."
+```
+
+优先级从高到低为命令行参数、环境变量、配置文件、内置提示词。
+传入 `--system-prompt ''` 会省略系统消息。
+
+按上面的示例，把 `system_prompt` 加到 `~/.config/hymt/config.toml`。
+自定义值会替换内置的系统消息。CLI 仍会单独生成用户消息，传入翻译方向和原文。
+
+- 省略 `system_prompt` 时，使用内置提示词，要求忠实、自然地翻译、保留格式并只输出译文。
+- 设置 `system_prompt = ""` 时，省略系统消息。
+
+也可以用 `HYMT_SYSTEM_PROMPT` 为单次命令覆盖配置：
+
+```bash
+HYMT_SYSTEM_PROMPT='使用正式措辞。只输出译文。' hymt "Hello world."
+```
+
+### 环境变量覆盖
 
 ```bash
 HYMT_BASE_URL=http://127.0.0.1:8000/v1
@@ -71,6 +92,7 @@ HYMT_MODEL=tencent/Hy-MT2-1.8B-GGUF
 HYMT_FROM=English
 HYMT_TO=中文
 HYMT_MAX_TOKENS=1024
+HYMT_SYSTEM_PROMPT='使用正式措辞。只输出译文。'
 ```
 
 ## 安装

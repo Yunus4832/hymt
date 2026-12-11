@@ -45,6 +45,7 @@ Example:
 base_url = "http://127.0.0.1:8000/v1"
 api_key = "local-hymt2"
 model = "tencent/Hy-MT2-1.8B-GGUF"
+system_prompt = "Preserve Markdown formatting and code identifiers. Output only the translation."
 
 from = "English"
 to = "中文"
@@ -57,11 +58,32 @@ max_tokens = 1024
 timeout_secs = 120
 ```
 
-Environment overrides:
+### System prompt
 
-Set `system_prompt` in the config or override it with `HYMT_SYSTEM_PROMPT`.
-An empty value omits the system message. The user message still includes the
-translation direction and source text.
+Pass `--system-prompt` to override the prompt for one invocation:
+
+```bash
+hymt --system-prompt 'Preserve XML tags. Output only the translation.' "Hello world."
+```
+
+Precedence is command-line flag, environment variable, config file, then the
+built-in prompt. Use `--system-prompt ''` to omit the system message.
+
+Add `system_prompt` to `~/.config/hymt/config.toml` as shown above. It replaces
+the built-in system message. The CLI still generates a separate user message
+with the translation direction and source text.
+
+- Omit `system_prompt` to use the built-in prompt, which asks for a faithful,
+  natural translation, preserved formatting, and only the translated text.
+- Set `system_prompt = ""` to omit the system message.
+
+Use `HYMT_SYSTEM_PROMPT` to override the config for a single invocation:
+
+```bash
+HYMT_SYSTEM_PROMPT='Use formal language. Output only the translation.' hymt "Hello world."
+```
+
+### Environment overrides
 
 ```bash
 HYMT_BASE_URL=http://127.0.0.1:8000/v1
@@ -70,6 +92,7 @@ HYMT_MODEL=tencent/Hy-MT2-1.8B-GGUF
 HYMT_FROM=English
 HYMT_TO=中文
 HYMT_MAX_TOKENS=1024
+HYMT_SYSTEM_PROMPT='Use formal language. Output only the translation.'
 ```
 
 ## Install
