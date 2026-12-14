@@ -96,7 +96,7 @@ services:
     container_name: ${CONTAINER_NAME:-hymt2-llama-cpp}
     network_mode: pasta
     ports:
-      - "${PORT:-8000}:8080"
+      - "127.0.0.1:${PORT:-8000}:8080"
     volumes:
       - "${MODEL_CACHE:-${HOME}/.cache/llama.cpp}:/root/.cache/llama.cpp:Z"
       - "${MODEL_DIR:-./models}:/models:Z"
@@ -198,8 +198,8 @@ netavark: create bridge: Netlink error: Operation not supported (os error 95)
 ```yaml
 network_mode: pasta
 ports:
-  - "${PORT:-8000}:8080"
+  - "127.0.0.1:${PORT:-8000}:8080"
 ```
 
-This is still normal port forwarding: llama.cpp listens on `8080` inside the
-container, and the host exposes `8000`.
+llama.cpp still listens on `8080` inside the container. Podman publishes the host
+port (default `8000`) on `127.0.0.1` only, so other devices cannot connect directly.

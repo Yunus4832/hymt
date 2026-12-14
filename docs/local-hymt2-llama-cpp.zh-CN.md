@@ -96,7 +96,7 @@ services:
     container_name: ${CONTAINER_NAME:-hymt2-llama-cpp}
     network_mode: pasta
     ports:
-      - "${PORT:-8000}:8080"
+      - "127.0.0.1:${PORT:-8000}:8080"
     volumes:
       - "${MODEL_CACHE:-${HOME}/.cache/llama.cpp}:/root/.cache/llama.cpp:Z"
       - "${MODEL_DIR:-./models}:/models:Z"
@@ -198,7 +198,7 @@ netavark: create bridge: Netlink error: Operation not supported (os error 95)
 ```yaml
 network_mode: pasta
 ports:
-  - "${PORT:-8000}:8080"
+  - "127.0.0.1:${PORT:-8000}:8080"
 ```
 
-这仍然是普通端口转发：llama.cpp 在容器内监听 `8080`，宿主机暴露 `8000`。
+llama.cpp 在容器内仍监听 `8080`；Podman 只在宿主机的 `127.0.0.1` 上发布端口（默认 `8000`），局域网中的其他设备无法直接连接。
