@@ -1,20 +1,22 @@
 # hymt
 
-[中文文档](README.zh-CN.md) | [Local Hy-MT2 guide](docs/local-hymt2-llama-cpp.md)
+简体中文 | [English](README.EN.md) | [本地 Hy-MT2 指南](docs/local-hymt2-llama-cpp.zh-CN.md)
 
-`hymt` is a small Unix-style translation command for OpenAI-compatible
-`/v1/chat/completions` APIs.
+`hymt` 是一个小型 Unix 风格终端翻译命令，使用 OpenAI-compatible
+`/v1/chat/completions` API。
 
-It reads text from arguments or stdin, writes only the translated text to stdout,
-and keeps diagnostics on stderr.
+它从命令行参数或 stdin 读取文本，只把译文写到 stdout，把错误和诊断写到
+stderr，方便放进 pipe 里使用。
 
-## Why the name?
+## 为什么叫 hymt？
 
-`hymt` is named after Hy-MT2, the local translation model this tool is designed
-to work especially well with. The command is not tied to Hy-MT2, though: any
-OpenAI-compatible chat/completions API can be configured.
+`hymt` 这个名字来自 Hy-MT2。这个工具最初就是为了配合本地运行的 Tencent
+Hy-MT2 翻译模型使用，所以取了一个短命令名：`hy` + `mt`。
 
-## Usage
+不过 `hymt` 本身并不绑定 Hy-MT2。只要服务提供 OpenAI-compatible
+`/v1/chat/completions` API，就可以通过配置文件接入。
+
+## 使用
 
 ```bash
 hymt "This is a test."
@@ -23,29 +25,29 @@ hymt --to English "今天天气真好。"
 hymt --from auto --to 中文 < article.txt
 ```
 
-Defaults are English to Chinese.
+默认方向是英文翻译为中文。
 
-## Config
+## 配置
 
-The default config path is:
+默认配置文件路径：
 
 ```text
 ~/.config/hymt/config.toml
 ```
 
-Create one:
+创建默认配置：
 
 ```bash
 hymt init
 ```
 
-Example:
+示例：
 
 ```toml
 base_url = "http://127.0.0.1:8000/v1"
 api_key = "local-hymt2"
 model = "tencent/Hy-MT2-1.8B-GGUF"
-system_prompt = "Preserve Markdown formatting and code identifiers. Output only the translation."
+system_prompt = "保留 Markdown 格式和代码标识符。只输出译文。"
 
 from = "English"
 to = "中文"
@@ -58,32 +60,30 @@ max_tokens = 1024
 timeout_secs = 120
 ```
 
-### System prompt
+### 系统提示词
 
-Pass `--system-prompt` to override the prompt for one invocation:
-
-```bash
-hymt --system-prompt 'Preserve XML tags. Output only the translation.' "Hello world."
-```
-
-Precedence is command-line flag, environment variable, config file, then the
-built-in prompt. Use `--system-prompt ''` to omit the system message.
-
-Add `system_prompt` to `~/.config/hymt/config.toml` as shown above. It replaces
-the built-in system message. The CLI still generates a separate user message
-with the translation direction and source text.
-
-- Omit `system_prompt` to use the built-in prompt, which asks for a faithful,
-  natural translation, preserved formatting, and only the translated text.
-- Set `system_prompt = ""` to omit the system message.
-
-Use `HYMT_SYSTEM_PROMPT` to override the config for a single invocation:
+使用 `--system-prompt` 为单次命令指定系统提示词：
 
 ```bash
-HYMT_SYSTEM_PROMPT='Use formal language. Output only the translation.' hymt "Hello world."
+hymt --system-prompt '保留 XML 标签。只输出译文。' "Hello world."
 ```
 
-### Environment overrides
+优先级从高到低为命令行参数、环境变量、配置文件、内置提示词。
+传入 `--system-prompt ''` 会省略系统消息。
+
+按上面的示例，把 `system_prompt` 加到 `~/.config/hymt/config.toml`。
+自定义值会替换内置的系统消息。CLI 仍会单独生成用户消息，传入翻译方向和原文。
+
+- 省略 `system_prompt` 时，使用内置提示词，要求忠实、自然地翻译、保留格式并只输出译文。
+- 设置 `system_prompt = ""` 时，省略系统消息。
+
+也可以用 `HYMT_SYSTEM_PROMPT` 为单次命令覆盖配置：
+
+```bash
+HYMT_SYSTEM_PROMPT='使用正式措辞。只输出译文。' hymt "Hello world."
+```
+
+### 环境变量覆盖
 
 ```bash
 HYMT_BASE_URL=http://127.0.0.1:8000/v1
@@ -92,40 +92,41 @@ HYMT_MODEL=tencent/Hy-MT2-1.8B-GGUF
 HYMT_FROM=English
 HYMT_TO=中文
 HYMT_MAX_TOKENS=1024
-HYMT_SYSTEM_PROMPT='Use formal language. Output only the translation.'
+HYMT_SYSTEM_PROMPT='使用正式措辞。只输出译文。'
 ```
 
-## Install
+## 安装
 
-From this project:
+在项目目录内执行：
 
 ```bash
 cargo install --path .
 ```
 
-Configure `base_url` and `model` before use. The CLI supports HTTP and HTTPS OpenAI-compatible services. Set `api_key` when the service requires it. The configuration above is a local deployment example.
+使用前请配置 `base_url` 和 `model`。CLI 支持 HTTP 和 HTTPS 的 OpenAI 兼容服务，按服务要求填写 `api_key`。上文是本地部署示例。
 
-## Editor Integrations
+## 编辑器集成
 
-Both integrations use the `hymt` CLI. Install it, configure a translation
-backend, and make sure the editor can find `hymt` on its executable path.
+两种集成都调用 `hymt` CLI。请先安装 CLI、配置翻译后端，并确保编辑器能找到
+`hymt` 可执行文件。
 
-- [hymt.vim](https://github.com/Yunus4832/hymt.vim) is a standalone Vim plugin
-  for previewing, copying, and replacing translations of editor text.
-- Emacs with Evil can use the
-  [translation module](https://github.com/Yunus4832/.emacs.d/blob/main/lisp/hymt-translation.el)
-  and [Evil keybindings](https://github.com/Yunus4832/.emacs.d/blob/main/key-mapping.el)
-  as configuration examples. They provide popup previews, copying, and
-  in-place replacement under the `SPC h` prefix.
+- [hymt.vim](https://github.com/Yunus4832/hymt.vim) 是独立的 Vim 插件，
+  支持预览、复制译文和原地替换。
+- Emacs 用户可以参考
+  [翻译模块](https://github.com/Yunus4832/.emacs.d/blob/main/lisp/hymt-translation.el)
+  和 [Evil 键位配置](https://github.com/Yunus4832/.emacs.d/blob/main/key-mapping.el)，
+  通过 `SPC h` 键位组使用气泡预览、复制译文和原地替换。
 
-## Local Model
+## 本地模型
 
-To run Tencent Hy-MT2 locally with llama.cpp and Podman Compose, see:
+如果要用 llama.cpp 和 Podman Compose 在本地运行 Tencent Hy-MT2，请看：
+
+[docs/local-hymt2-llama-cpp.zh-CN.md](docs/local-hymt2-llama-cpp.zh-CN.md)
+
+英文指南：
 
 [docs/local-hymt2-llama-cpp.md](docs/local-hymt2-llama-cpp.md)
 
-中文指南：[docs/local-hymt2-llama-cpp.zh-CN.md](docs/local-hymt2-llama-cpp.zh-CN.md)
-
-A standalone Compose example is available at:
+独立的 Podman Compose 示例项目：
 
 [https://github.com/Yunus4832/hymt2-podman](https://github.com/Yunus4832/hymt2-podman)
